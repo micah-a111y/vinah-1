@@ -1,0 +1,1179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="theme-color" content="#0a0a1a">
+    <title>For Elvina</title>
+    
+    <!-- Premium Fonts (Fallback to system fonts if entirely offline and not cached) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Great+Vibes&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+    <style>
+        /* ==========================================================================
+           BASE & VARIABLES
+           ========================================================================== */
+        :root {
+            --primary-glow: #8a2be2;
+            --secondary-glow: #ff1493;
+            --text-main: #ffffff;
+            --text-muted: rgba(255, 255, 255, 0.7);
+            --glass-bg: rgba(255, 255, 255, 0.03);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            
+            --font-cinematic: 'Cinzel', serif;
+            --font-handwriting: 'Great Vibes', cursive;
+            --font-modern: 'Poppins', sans-serif;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body, html {
+            width: 100%;
+            height: 100dvh; /* Dynamic viewport height for mobile */
+            background-color: #050505;
+            color: var(--text-main);
+            font-family: var(--font-modern);
+            overflow: hidden;
+            overscroll-behavior: none;
+        }
+
+        /* ==========================================================================
+           CANVAS & BACKGROUNDS
+           ========================================================================== */
+        #fx-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100dvh;
+            z-index: 1;
+            pointer-events: none; /* Let clicks pass through generally */
+        }
+        #fx-canvas.interactive {
+            pointer-events: auto; /* Enable for mini game */
+        }
+
+        .bg-layer {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100dvh;
+            z-index: 0;
+            opacity: 0;
+            transition: opacity 2s ease-in-out;
+            background-size: cover;
+            background-position: center;
+        }
+
+        .bg-active {
+            opacity: 1;
+        }
+
+        /* Animated Aurora Background */
+        #bg-aurora {
+            background: linear-gradient(to bottom, #020111 10%, #20124d 40%, #000022 80%);
+            overflow: hidden;
+        }
+        #bg-aurora::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle at 50% 50%, rgba(28, 216, 210, 0.2), transparent 40%),
+                        radial-gradient(circle at 80% 20%, rgba(147, 39, 143, 0.2), transparent 40%);
+            animation: rotateAurora 20s linear infinite;
+            filter: blur(60px);
+        }
+
+        /* Sunset Background */
+        #bg-sunset {
+            background: linear-gradient(to bottom, #2b0f4c 0%, #a43955 40%, #e06c4c 70%, #ffb367 100%);
+        }
+
+        /* Deep Space Background */
+        #bg-space {
+            background: radial-gradient(circle at center, #1b0033 0%, #000000 100%);
+        }
+
+        @keyframes rotateAurora {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* ==========================================================================
+           SCREENS & CONTAINERS
+           ========================================================================== */
+        .screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 1.5s ease-in-out, transform 1.5s cubic-bezier(0.16, 1, 0.3, 1);
+            transform: scale(1.05);
+            padding: 20px;
+        }
+
+        .screen.active {
+            opacity: 1;
+            pointer-events: auto;
+            transform: scale(1);
+        }
+
+        /* ==========================================================================
+           TYPOGRAPHY & GLOWS
+           ========================================================================== */
+        .cinematic-text {
+            font-family: var(--font-cinematic);
+            text-transform: uppercase;
+            letter-spacing: 6px;
+            text-align: center;
+            text-shadow: 0 0 20px rgba(255, 255, 255, 0.5);
+        }
+
+        .handwriting-text {
+            font-family: var(--font-handwriting);
+            font-size: 3rem;
+            text-align: center;
+            color: #fff;
+            text-shadow: 0 0 15px var(--primary-glow), 0 0 30px var(--secondary-glow);
+            line-height: 1.2;
+        }
+
+        .modern-text {
+            font-family: var(--font-modern);
+            font-size: 1.1rem;
+            font-weight: 300;
+            text-align: center;
+            line-height: 1.6;
+            color: var(--text-main);
+        }
+
+        .glow-text {
+            background: linear-gradient(45deg, #fff, #e0c3fc, #8ec5fc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 30px rgba(255, 255, 255, 0.3);
+        }
+
+        /* ==========================================================================
+           LOADING & INTRO SCREEN
+           ========================================================================== */
+        #loading-text {
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            letter-spacing: 2px;
+        }
+        .progress-bar-container {
+            width: 80%;
+            max-width: 300px;
+            height: 4px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 0 10px rgba(255,255,255,0.1);
+        }
+        .progress-bar {
+            width: 0%;
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary-glow), var(--secondary-glow));
+            box-shadow: 0 0 15px var(--secondary-glow);
+            transition: width 0.1s linear;
+        }
+
+        #intro-subtitle {
+            font-size: 1rem;
+            color: var(--text-muted);
+            margin-bottom: 10px;
+            animation: fadeIn 2s ease forwards;
+        }
+        #intro-title {
+            font-size: 3.5rem;
+            margin-bottom: 40px;
+            animation: float 4s ease-in-out infinite;
+        }
+        .tap-pulse {
+            font-size: 1.2rem;
+            letter-spacing: 3px;
+            animation: pulse 2s infinite;
+            cursor: pointer;
+            padding: 15px 30px;
+            border-radius: 30px;
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            backdrop-filter: blur(10px);
+        }
+
+        /* ==========================================================================
+           PREMIUM UI & GLASSMORPHISM (HUB)
+           ========================================================================== */
+        #hub-screen {
+            justify-content: flex-start;
+            padding-top: 80px;
+            overflow-y: auto;
+            align-items: center;
+        }
+        #hub-screen::-webkit-scrollbar { display: none; }
+
+        .glass-panel {
+            background: rgba(20, 20, 30, 0.4);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 24px;
+            padding: 25px;
+            width: 90%;
+            max-width: 400px;
+            margin-bottom: 20px;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.5), inset 0 0 20px rgba(255,255,255,0.05);
+            transform: translateY(20px);
+            opacity: 0;
+            animation: slideUpFade 0.8s forwards;
+        }
+
+        .hub-title {
+            font-size: 2rem;
+            margin-bottom: 5px;
+        }
+        .hub-subtitle {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            margin-bottom: 25px;
+        }
+
+        .btn-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .glass-btn {
+            background: linear-gradient(135deg, rgba(255,255,255,0.05), rgba(255,255,255,0.01));
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 16px;
+            padding: 15px 10px;
+            color: #fff;
+            font-family: var(--font-modern);
+            font-weight: 400;
+            font-size: 0.9rem;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .glass-btn::before {
+            content: '';
+            position: absolute;
+            top: 0; left: -100%;
+            width: 50%; height: 100%;
+            background: linear-gradient(to right, transparent, rgba(255,255,255,0.2), transparent);
+            transform: skewX(-20deg);
+            transition: left 0.5s ease;
+        }
+
+        .glass-btn:active {
+            transform: scale(0.95);
+            background: rgba(255,255,255,0.1);
+        }
+        
+        /* Simulating hover for non-touch devices, but mobile first so active is more important */
+        @media (hover: hover) {
+            .glass-btn:hover {
+                transform: translateY(-2px);
+                border-color: rgba(255,255,255,0.3);
+                box-shadow: 0 8px 25px rgba(138, 43, 226, 0.4);
+            }
+            .glass-btn:hover::before {
+                left: 200%;
+            }
+        }
+
+        .btn-icon {
+            font-size: 1.5rem;
+        }
+
+        /* ==========================================================================
+           MUSIC PLAYER
+           ========================================================================== */
+        #music-player {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(10, 10, 15, 0.6);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 40px;
+            padding: 10px 25px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            z-index: 100;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 1s ease, transform 0.5s ease;
+        }
+        #music-player.visible {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .play-btn {
+            background: none;
+            border: none;
+            color: #fff;
+            font-size: 1.5rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.1);
+            transition: all 0.3s;
+        }
+        .play-btn:active { transform: scale(0.9); }
+
+        .track-info {
+            display: flex;
+            flex-direction: column;
+        }
+        .track-name { font-size: 0.8rem; font-weight: 600; }
+        .track-artist { font-size: 0.65rem; color: var(--text-muted); }
+
+        .equalizer {
+            display: flex;
+            align-items: flex-end;
+            gap: 3px;
+            height: 20px;
+        }
+        .eq-bar {
+            width: 4px;
+            background: linear-gradient(to top, var(--primary-glow), var(--secondary-glow));
+            border-radius: 2px;
+            animation: eqPlay 0.5s ease-in-out infinite alternate;
+        }
+        .eq-bar:nth-child(1) { animation-delay: 0.1s; height: 10px; }
+        .eq-bar:nth-child(2) { animation-delay: 0.3s; height: 20px; }
+        .eq-bar:nth-child(3) { animation-delay: 0.0s; height: 15px; }
+        .eq-bar:nth-child(4) { animation-delay: 0.4s; height: 18px; }
+        .eq-bar:nth-child(5) { animation-delay: 0.2s; height: 12px; }
+
+        .equalizer.paused .eq-bar {
+            animation-play-state: paused;
+            height: 3px !important;
+            transition: height 0.3s ease;
+        }
+
+        /* ==========================================================================
+           MODALS & POPUPS
+           ========================================================================== */
+        .message-modal {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0.9);
+            width: 85%;
+            max-width: 350px;
+            background: rgba(15, 15, 25, 0.85);
+            backdrop-filter: blur(25px);
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 20px;
+            padding: 30px 20px;
+            text-align: center;
+            z-index: 200;
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 15px 50px rgba(0,0,0,0.6), inset 0 0 30px rgba(255,255,255,0.05);
+        }
+        .message-modal.active {
+            opacity: 1;
+            pointer-events: auto;
+            transform: translate(-50%, -50%) scale(1);
+        }
+        .modal-text {
+            font-family: var(--font-handwriting);
+            font-size: 2.2rem;
+            color: #fff;
+            margin-bottom: 20px;
+            line-height: 1.3;
+        }
+        .modal-author {
+            font-family: var(--font-modern);
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+        .close-modal {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        /* ==========================================================================
+           MINI GAME OVERLAY
+           ========================================================================== */
+        #game-ui {
+            position: absolute;
+            top: 40px;
+            left: 0;
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            padding: 0 30px;
+            z-index: 50;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.5s;
+        }
+        #game-ui.active { opacity: 1; pointer-events: auto; }
+        
+        .score-box {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            backdrop-filter: blur(10px);
+            padding: 10px 20px;
+            border-radius: 20px;
+            font-family: var(--font-modern);
+            font-weight: 600;
+        }
+
+        .quit-game {
+            background: rgba(255,50,50,0.2);
+            border: 1px solid rgba(255,50,50,0.4);
+            color: #fff;
+            padding: 10px 20px;
+            border-radius: 20px;
+            font-family: var(--font-modern);
+            cursor: pointer;
+            backdrop-filter: blur(10px);
+        }
+
+        /* ==========================================================================
+           ANIMATIONS
+           ========================================================================== */
+        @keyframes pulse {
+            0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255,255,255,0.4); }
+            70% { transform: scale(1.05); box-shadow: 0 0 0 15px rgba(255,255,255,0); }
+            100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255,255,255,0); }
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        @keyframes slideUpFade {
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes eqPlay {
+            0% { height: 3px; }
+            100% { height: 20px; }
+        }
+
+        /* ==========================================================================
+           STORY / CINEMATIC TEXT
+           ========================================================================== */
+        #story-text-container {
+            width: 90%;
+            max-width: 600px;
+            text-align: center;
+            min-height: 150px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .story-text {
+            font-size: 2rem;
+            line-height: 1.4;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 1s ease;
+            position: absolute;
+            width: 90%;
+            max-width: 600px;
+            text-shadow: 0 4px 20px rgba(0,0,0,0.8);
+        }
+        .story-text.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+    </style>
+</head>
+<body>
+
+    <!-- Audio Element (Local File) -->
+    <audio id="bg-audio" src="Cartoon, Jéja - On & On (Lyrics) feat. Daniel Levi - 7clouds.mp3" loop preload="auto"></audio>
+
+    <!-- Backgrounds -->
+    <div id="bg-aurora" class="bg-layer bg-active"></div>
+    <div id="bg-sunset" class="bg-layer"></div>
+    <div id="bg-space" class="bg-layer"></div>
+
+    <!-- Canvas Engine -->
+    <canvas id="fx-canvas"></canvas>
+
+    <!-- Music Player -->
+    <div id="music-player">
+        <button class="play-btn" id="play-pause-btn">
+            <!-- Play Icon SVG Inline -->
+            <svg id="icon-play" width="16" height="16" viewBox="0 0 24 24" fill="white" style="display:none;"><path d="M8 5v14l11-7z"/></svg>
+            <!-- Pause Icon SVG Inline -->
+            <svg id="icon-pause" width="16" height="16" viewBox="0 0 24 24" fill="white"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+        </button>
+        <div class="track-info">
+            <span class="track-name cinematic-text" style="font-size:0.7rem; letter-spacing:2px;">On & On</span>
+            <span class="track-artist">Cartoon ft. Daniel Levi</span>
+        </div>
+        <div class="equalizer" id="equalizer">
+            <div class="eq-bar"></div><div class="eq-bar"></div><div class="eq-bar"></div><div class="eq-bar"></div><div class="eq-bar"></div>
+        </div>
+    </div>
+
+    <!-- SCREEN 1: Loading -->
+    <div id="loading-screen" class="screen active">
+        <div id="loading-text" class="cinematic-text glow-text">Loading Happiness...</div>
+        <div class="progress-bar-container">
+            <div id="progress-bar" class="progress-bar"></div>
+        </div>
+        <div id="loading-percent" class="modern-text" style="margin-top: 15px; font-weight: 600;">0%</div>
+        <div id="funny-loading-msg" class="modern-text" style="margin-top: 10px; font-size: 0.8rem; color: var(--text-muted);">Calibrating smiles...</div>
+    </div>
+
+    <!-- SCREEN 2: Intro -->
+    <div id="intro-screen" class="screen">
+        <div id="intro-subtitle" class="cinematic-text">For Someone Special</div>
+        <div id="intro-title" class="cinematic-text glow-text" style="font-size: 3.5rem;">ELVINA</div>
+        <div id="start-btn" class="tap-pulse cinematic-text">Tap to Begin</div>
+    </div>
+
+    <!-- SCREEN 3: Cinematic Story -->
+    <div id="story-screen" class="screen">
+        <div id="story-text-container">
+            <!-- Texts injected via JS -->
+        </div>
+    </div>
+
+    <!-- SCREEN 4: The App Hub -->
+    <div id="hub-screen" class="screen">
+        <div class="glass-panel" style="animation-delay: 0.1s; text-align: center;">
+            <h1 class="cinematic-text glow-text hub-title" id="easter-egg-title">ELVINA</h1>
+            <p class="modern-text hub-subtitle">Professional Boredom Destroyer</p>
+        </div>
+
+        <div class="glass-panel" style="animation-delay: 0.3s;">
+            <div class="btn-grid">
+                <button class="glass-btn" onclick="triggerAction('smile')">
+                    <span class="btn-icon">✨</span>
+                    <span>Make Me Smile</span>
+                </button>
+                <button class="glass-btn" onclick="triggerAction('surprise')">
+                    <span class="btn-icon">🎁</span>
+                    <span>Surprise Me</span>
+                </button>
+                <button class="glass-btn" onclick="triggerAction('compliment')">
+                    <span class="btn-icon">💖</span>
+                    <span>Compliment</span>
+                </button>
+                <button class="glass-btn" onclick="triggerAction('motivation')">
+                    <span class="btn-icon">🔥</span>
+                    <span>Motivation</span>
+                </button>
+                <button class="glass-btn" style="grid-column: span 2; background: rgba(138, 43, 226, 0.2);" onclick="startGame()">
+                    <span class="btn-icon">⭐</span>
+                    <span style="font-size: 1.1rem; font-family: var(--font-cinematic);">Catch Stars</span>
+                </button>
+                <button class="glass-btn" style="grid-column: span 2; margin-top: 10px; border-color: rgba(255, 20, 147, 0.5);" onclick="startFinale()">
+                    <span class="btn-icon">🌌</span>
+                    <span style="font-size: 1rem; font-family: var(--font-cinematic); letter-spacing: 2px;">The Secret</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Game UI Overlay -->
+    <div id="game-ui">
+        <div class="score-box">Stars: <span id="star-score">0</span></div>
+        <button class="quit-game" onclick="endGame()">Quit</button>
+    </div>
+
+    <!-- Popup Modal -->
+    <div id="message-modal" class="message-modal">
+        <button class="close-modal" onclick="closeModal()">×</button>
+        <div class="modal-text" id="modal-text-content">Message goes here.</div>
+        <div class="modal-author">— Micah</div>
+    </div>
+
+    <!-- SCREEN 5: Finale -->
+    <div id="finale-screen" class="screen" style="background: rgba(0,0,0,0.8); backdrop-filter: blur(5px);">
+        <div id="finale-text-container" style="position: relative; width: 100%; height: 100%; display: flex; justify-content: center; align-items: center;">
+            <!-- Texts injected via JS -->
+        </div>
+    </div>
+
+    <!-- Javascript Logic -->
+    <script>
+        /* ==========================================================================
+           DATA ARRAYS (100+ Unique Messages & Compliments)
+           ========================================================================== */
+        const storyMessages = [
+            "Hey ELVINA,",
+            "I know boredom visits everyone sometimes.",
+            "So I decided to build this little world...",
+            "...just for you.",
+            "— Micah"
+        ];
+
+        const compliments = [
+            "You make ordinary moments better.", "Your smile matters.", "Keep shining.", "You deserve good days.", 
+            "Never stop learning.", "Keep moving forward.", "Some people make places brighter just by being there. You are one of them.",
+            "You are stronger than you realize.", "Never underestimate yourself.", "I'm proud of who you are becoming.",
+            "Your creativity is inspiring.", "You have a beautiful mind.", "Your laugh is my favorite sound.",
+            "The world is better with you in it.", "You handle things with such grace.", "Your kindness is your superpower.",
+            "You are absolutely brilliant.", "You bring out the best in people.", "You are completely irreplaceable.",
+            "Your energy is contagious.", "I admire your courage.", "You're doing great, even when you don't feel like it.",
+            "You are a true friend.", "You're capable of amazing things.", "Your perspective is so refreshing.",
+            "You are a gift to everyone who knows you.", "Your heart is made of gold.", "I believe in you completely.",
+            "You have an incredible aura.", "You make me proud.", "You're not just a friend, you're family.",
+            "You make the hard days easier.", "Your resilience is incredible.", "You are perfectly imperfect.",
+            "You light up every room.", "You are endlessly fascinating.", "Your humor is unmatched.",
+            "You have a wonderful soul.", "You're an absolute masterpiece.", "Keep being your authentic self.",
+            "You are loved more than you know.", "You have such a vibrant spirit.", "You make life fun.",
+            "Your ideas matter.", "You are naturally elegant.", "You have a rare kind of beauty.",
+            "I appreciate everything about you.", "You are wonderfully unique.", "Your presence is comforting.",
+            "You're a beacon of light.", "You make people feel seen.", "You have amazing potential.",
+            "You are a joy to be around.", "Your smile is a game changer.", "You're breathtaking.",
+            "You are a work of art.", "Your mind is a beautiful place.", "You are magic.",
+            "You inspire me to be better.", "You have an amazing vibe.", "You are wildly capable.",
+            "You make the world a softer place.", "You are remarkably brave.", "You are a treasure.",
+            "Your positivity is uplifting.", "You are a total rockstar.", "You are profoundly special.",
+            "You make a difference.", "Your empathy is beautiful.", "You are effortlessly cool.",
+            "You are a constant source of joy.", "You have a brilliant future.", "You are fiercely loyal.",
+            "You are captivating.", "You are a beautiful human being.", "You are a breath of fresh air.",
+            "You are incredibly thoughtful.", "You are a force of nature.", "You are simply the best.",
+            "You make my day brighter.", "You are phenomenally awesome.", "You are a true gem.",
+            "You have a stellar personality.", "You are radiantly beautiful.", "You are an amazing listener.",
+            "You are full of great ideas.", "You are delightfully quirky.", "You are a star.",
+            "You are highly appreciated.", "You are absolutely lovely.", "You are wonderfully weird.",
+            "You are a true original.", "You are constantly evolving in the best way.", "You are a powerhouse.",
+            "You are deeply valued.", "You are a ray of sunshine.", "You are spectacularly you."
+        ];
+
+        const funnyLoadingMsgs = [
+            "Calibrating smiles...", "Gathering star dust...", "Tuning the aesthetic...",
+            "Waking up the butterflies...", "Charging the glow...", "Polishing the glass...",
+            "Summoning good vibes...", "Destroying boredom...", "Preparing the magic..."
+        ];
+
+        /* ==========================================================================
+           STATE MANAGEMENT
+           ========================================================================== */
+        let currentScreen = 'loading';
+        let audio = document.getElementById('bg-audio');
+        let isPlaying = false;
+        let gameState = 'idle'; // idle, playing
+        let score = 0;
+        let titleClicks = 0;
+
+        /* ==========================================================================
+           CANVAS PARTICLE ENGINE
+           ========================================================================== */
+        const canvas = document.getElementById('fx-canvas');
+        const ctx = canvas.getContext('2d', { alpha: true });
+        let width, height;
+        let particles = [];
+        let targets = []; // For mini game
+        
+        function resize() {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resize);
+        resize();
+
+        class Particle {
+            constructor(x, y, type) {
+                this.x = x;
+                this.y = y;
+                this.type = type; // 'ambient', 'firework', 'firefly', 'petal'
+                
+                if (type === 'ambient') {
+                    this.size = Math.random() * 2;
+                    this.vx = (Math.random() - 0.5) * 0.5;
+                    this.vy = (Math.random() - 0.5) * 0.5;
+                    this.life = Math.random() * 100 + 50;
+                    this.color = `rgba(255, 255, 255, ${Math.random() * 0.5 + 0.2})`;
+                } else if (type === 'firefly') {
+                    this.size = Math.random() * 3 + 1;
+                    this.vx = (Math.random() - 0.5) * 1;
+                    this.vy = (Math.random() - 0.5) * 1;
+                    this.life = Math.random() * 200 + 100;
+                    this.angle = Math.random() * Math.PI * 2;
+                    this.color = `rgba(200, 255, 100, 1)`;
+                } else if (type === 'firework') {
+                    this.size = Math.random() * 3 + 1;
+                    let angle = Math.random() * Math.PI * 2;
+                    let speed = Math.random() * 5 + 2;
+                    this.vx = Math.cos(angle) * speed;
+                    this.vy = Math.sin(angle) * speed;
+                    this.life = 100;
+                    this.gravity = 0.05;
+                    const colors = ['#ff1493', '#8a2be2', '#00ffff', '#ffff00', '#ffffff'];
+                    this.color = colors[Math.floor(Math.random() * colors.length)];
+                } else if (type === 'petal') {
+                    this.size = Math.random() * 5 + 3;
+                    this.vx = (Math.random() - 0.5) * 2;
+                    this.vy = Math.random() * 2 + 1;
+                    this.life = 300;
+                    this.angle = Math.random() * 360;
+                    this.spin = (Math.random() - 0.5) * 5;
+                    this.color = `rgba(255, 180, 200, 0.8)`;
+                }
+                this.maxLife = this.life;
+            }
+
+            update() {
+                this.x += this.vx;
+                this.y += this.vy;
+                
+                if (this.type === 'firework') {
+                    this.vy += this.gravity;
+                    this.size *= 0.96;
+                }
+                if (this.type === 'firefly') {
+                    this.angle += 0.05;
+                    this.x += Math.cos(this.angle) * 0.5;
+                    this.y += Math.sin(this.angle) * 0.5;
+                }
+                if (this.type === 'petal') {
+                    this.angle += this.spin;
+                    this.x += Math.sin(this.angle * Math.PI/180) * 1; // gentle sway
+                }
+
+                this.life--;
+            }
+
+            draw() {
+                ctx.save();
+                ctx.globalAlpha = Math.max(0, this.life / this.maxLife);
+                ctx.beginPath();
+                
+                if (this.type === 'petal') {
+                    ctx.translate(this.x, this.y);
+                    ctx.rotate(this.angle * Math.PI / 180);
+                    ctx.fillStyle = this.color;
+                    ctx.ellipse(0, 0, this.size, this.size/2, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                } else {
+                    ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                    ctx.fillStyle = this.color;
+                    if (this.type === 'firefly') {
+                        ctx.shadowBlur = 10;
+                        ctx.shadowColor = '#c8ff64';
+                    } else if (this.type === 'firework') {
+                        ctx.shadowBlur = 5;
+                        ctx.shadowColor = this.color;
+                    }
+                    ctx.fill();
+                }
+                ctx.restore();
+            }
+        }
+
+        class StarTarget {
+            constructor() {
+                this.x = Math.random() * (width - 60) + 30;
+                this.y = height + 50;
+                this.vx = (Math.random() - 0.5) * 2;
+                this.vy = -(Math.random() * 3 + 2);
+                this.size = 25;
+                this.angle = 0;
+                this.active = true;
+            }
+            update() {
+                this.x += this.vx;
+                this.y += this.vy;
+                this.angle += 2;
+                if (this.x < 0 || this.x > width) this.vx *= -1;
+                if (this.y < -50) this.active = false;
+            }
+            draw() {
+                ctx.save();
+                ctx.translate(this.x, this.y);
+                ctx.rotate(this.angle * Math.PI / 180);
+                ctx.font = "30px Arial";
+                ctx.textAlign = "center";
+                ctx.textBaseline = "middle";
+                ctx.fillText("⭐", 0, 0);
+                ctx.restore();
+            }
+            checkClick(cx, cy) {
+                const dist = Math.hypot(this.x - cx, this.y - cy);
+                return dist < 40; // generous hitbox for mobile
+            }
+        }
+
+        function createParticles(x, y, count, type) {
+            for (let i = 0; i < count; i++) {
+                particles.push(new Particle(x, y, type));
+            }
+        }
+
+        // Ambient particles loop
+        setInterval(() => {
+            if (particles.length < 150 && currentScreen !== 'loading') {
+                particles.push(new Particle(Math.random() * width, Math.random() * height, 'ambient'));
+            }
+        }, 100);
+
+        function animate() {
+            ctx.clearRect(0, 0, width, height);
+
+            // Update & Draw Particles
+            for (let i = particles.length - 1; i >= 0; i--) {
+                particles[i].update();
+                particles[i].draw();
+                if (particles[i].life <= 0) {
+                    particles.splice(i, 1);
+                }
+            }
+
+            // Update & Draw Game Targets
+            if (gameState === 'playing') {
+                if (Math.random() < 0.02) targets.push(new StarTarget());
+                
+                for (let i = targets.length - 1; i >= 0; i--) {
+                    targets[i].update();
+                    targets[i].draw();
+                    if (!targets[i].active) targets.splice(i, 1);
+                }
+            }
+
+            requestAnimationFrame(animate);
+        }
+        animate();
+
+        // Canvas Interaction (Game)
+        canvas.addEventListener('touchstart', handleCanvasClick, {passive: false});
+        canvas.addEventListener('mousedown', handleCanvasClick);
+
+        function handleCanvasClick(e) {
+            if (gameState !== 'playing') return;
+            e.preventDefault();
+            
+            let cx, cy;
+            if (e.type === 'touchstart') {
+                cx = e.touches[0].clientX;
+                cy = e.touches[0].clientY;
+            } else {
+                cx = e.clientX;
+                cy = e.clientY;
+            }
+
+            for (let i = targets.length - 1; i >= 0; i--) {
+                if (targets[i].checkClick(cx, cy)) {
+                    // Hit!
+                    createParticles(targets[i].x, targets[i].y, 20, 'firework');
+                    targets.splice(i, 1);
+                    score++;
+                    document.getElementById('star-score').innerText = score;
+                    
+                    if (score % 3 === 0) {
+                        showModal(getRandomItem(compliments));
+                    }
+                    if (score === 10) {
+                        setTimeout(() => {
+                            showModal("Achievement Unlocked: Happiness Mode Activated! 💖");
+                            createParticles(width/2, height/2, 100, 'firework');
+                            changeBackground('bg-sunset');
+                        }, 500);
+                    }
+                    break;
+                }
+            }
+        }
+
+
+        /* ==========================================================================
+           LOGIC & WORKFLOW
+           ========================================================================== */
+        
+        function switchScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(screenId).classList.add('active');
+            currentScreen = screenId;
+        }
+
+        function changeBackground(bgId) {
+            document.querySelectorAll('.bg-layer').forEach(bg => bg.classList.remove('bg-active'));
+            document.getElementById(bgId).classList.add('bg-active');
+        }
+
+        function getRandomItem(arr) {
+            return arr[Math.floor(Math.random() * arr.length)];
+        }
+
+        // --- 1. Loading Sequence ---
+        let loadProgress = 0;
+        const progressBar = document.getElementById('progress-bar');
+        const loadPercentTxt = document.getElementById('loading-percent');
+        const loadMsgTxt = document.getElementById('funny-loading-msg');
+
+        const loadInterval = setInterval(() => {
+            loadProgress += Math.random() * 5;
+            if (loadProgress >= 101) loadProgress = 101; // The 101% joke
+            
+            progressBar.style.width = Math.min(loadProgress, 100) + '%';
+            loadPercentTxt.innerText = Math.floor(loadProgress) + '%';
+
+            if (Math.random() < 0.1) {
+                loadMsgTxt.innerText = getRandomItem(funnyLoadingMsgs);
+            }
+
+            if (loadProgress >= 101) {
+                clearInterval(loadInterval);
+                loadPercentTxt.innerText = "101% - Success.";
+                loadMsgTxt.innerText = "Warning: Too much awesomeness detected.";
+                
+                setTimeout(() => {
+                    switchScreen('intro-screen');
+                }, 1500);
+            }
+        }, 100);
+
+        // --- 2. Intro & Audio ---
+        const startBtn = document.getElementById('start-btn');
+        startBtn.addEventListener('click', () => {
+            // Audio Play (Requires user interaction)
+            audio.play().catch(e => console.log("Audio play failed, proceeding without audio."));
+            isPlaying = true;
+            document.getElementById('music-player').classList.add('visible');
+            document.getElementById('icon-play').style.display = 'none';
+            document.getElementById('icon-pause').style.display = 'block';
+
+            startCinematicStory();
+        });
+
+        // Music Controls
+        document.getElementById('play-pause-btn').addEventListener('click', () => {
+            if (isPlaying) {
+                audio.pause();
+                document.getElementById('icon-pause').style.display = 'none';
+                document.getElementById('icon-play').style.display = 'block';
+                document.getElementById('equalizer').classList.add('paused');
+            } else {
+                audio.play();
+                document.getElementById('icon-play').style.display = 'none';
+                document.getElementById('icon-pause').style.display = 'block';
+                document.getElementById('equalizer').classList.remove('paused');
+            }
+            isPlaying = !isPlaying;
+        });
+
+        // --- 3. Cinematic Story ---
+        async function startCinematicStory() {
+            switchScreen('story-screen');
+            const container = document.getElementById('story-text-container');
+            container.innerHTML = '';
+
+            for (let i = 0; i < storyMessages.length; i++) {
+                const el = document.createElement('div');
+                el.className = 'story-text handwriting-text';
+                if (i === 0) el.classList.add('glow-text'); // Hey Elvina gets glow
+                el.innerText = storyMessages[i];
+                container.appendChild(el);
+
+                // Force reflow
+                void el.offsetWidth;
+                
+                el.classList.add('active');
+                
+                // Wait
+                await new Promise(r => setTimeout(r, 3500));
+                
+                el.classList.remove('active');
+                await new Promise(r => setTimeout(r, 1000));
+                
+                container.innerHTML = '';
+            }
+
+            // Transition to App Hub
+            switchScreen('hub-screen');
+            // Spawn some initial fireflies
+            createParticles(width/2, height, 20, 'firefly');
+        }
+
+        // --- 4. Hub Interactions ---
+        function triggerAction(type) {
+            let msg = "";
+            if (type === 'smile') {
+                createParticles(width/2, height/2, 30, 'petal');
+                msg = getRandomItem(compliments);
+            } else if (type === 'surprise') {
+                createParticles(width/2, height/2, 50, 'firework');
+                // Random background change
+                const bgs = ['bg-aurora', 'bg-sunset', 'bg-space'];
+                changeBackground(getRandomItem(bgs));
+                msg = "You just unlocked a surprise! Look at the sky.";
+            } else if (type === 'compliment') {
+                createParticles(width/2, height, 20, 'firefly');
+                msg = getRandomItem(compliments);
+            } else if (type === 'motivation') {
+                createParticles(Math.random()*width, Math.random()*height, 40, 'firework');
+                msg = "Even if today is ordinary, you are not. Keep moving forward. I believe in you.";
+            }
+            showModal(msg);
+        }
+
+        // Modal Logic
+        const modal = document.getElementById('message-modal');
+        const modalText = document.getElementById('modal-text-content');
+        function showModal(text) {
+            modalText.innerText = text;
+            modal.classList.add('active');
+        }
+        function closeModal() {
+            modal.classList.remove('active');
+        }
+
+        // Easter Egg: Title Clicks
+        document.getElementById('easter-egg-title').addEventListener('click', () => {
+            titleClicks++;
+            if (titleClicks === 5) {
+                showModal("Secret Unlocked: You tapped 5 times! Here's a massive hug and infinite fireworks!");
+                createParticles(width/2, height/2, 100, 'firework');
+                titleClicks = 0;
+            }
+        });
+
+        // --- 5. Mini Game ---
+        function startGame() {
+            closeModal();
+            document.getElementById('hub-screen').classList.remove('active');
+            changeBackground('bg-space');
+            gameState = 'playing';
+            score = 0;
+            document.getElementById('star-score').innerText = score;
+            document.getElementById('game-ui').classList.add('active');
+            canvas.classList.add('interactive');
+        }
+
+        function endGame() {
+            gameState = 'idle';
+            targets = [];
+            document.getElementById('game-ui').classList.remove('active');
+            canvas.classList.remove('interactive');
+            switchScreen('hub-screen');
+            changeBackground('bg-aurora');
+        }
+
+        // --- 6. The Grand Finale ---
+        async function startFinale() {
+            closeModal();
+            switchScreen('finale-screen');
+            changeBackground('bg-space');
+            
+            // Hide music player for cinematic effect
+            document.getElementById('music-player').classList.remove('visible');
+
+            const container = document.getElementById('finale-text-container');
+            const finaleSequence = [
+                { text: "ELVINA", class: "cinematic-text glow-text", size: "4rem", wait: 4000 },
+                { text: "Never forget this.", class: "modern-text", size: "1.5rem", wait: 3500 },
+                { text: "Someone believes in you.", class: "handwriting-text", size: "3rem", wait: 3500 },
+                { text: "Someone is proud of you.", class: "handwriting-text", size: "3rem", wait: 3500 },
+                { text: "Someone wanted to make your day a little brighter.", class: "modern-text", size: "1.5rem", wait: 4500 },
+                { text: "That someone is...", class: "modern-text", size: "1.2rem", wait: 3000 },
+                { text: "MICAH ❤️", class: "cinematic-text glow-text", size: "4.5rem", wait: 6000, finalEvent: true }
+            ];
+
+            for (let i = 0; i < finaleSequence.length; i++) {
+                container.innerHTML = '';
+                const step = finaleSequence[i];
+                
+                const el = document.createElement('div');
+                el.className = `story-text ${step.class}`;
+                el.style.fontSize = step.size;
+                el.innerText = step.text;
+                container.appendChild(el);
+
+                // Small delay to allow DOM update before animating
+                await new Promise(r => setTimeout(r, 100));
+                el.classList.add('active');
+
+                if (step.finalEvent) {
+                    // Massive Explosion Event
+                    const explosionInterval = setInterval(() => {
+                        createParticles(Math.random() * width, Math.random() * height, 30, 'firework');
+                        createParticles(Math.random() * width, height, 10, 'petal');
+                    }, 500);
+                    
+                    await new Promise(r => setTimeout(r, step.wait));
+                    clearInterval(explosionInterval);
+                } else {
+                    await new Promise(r => setTimeout(r, step.wait));
+                }
+
+                el.classList.remove('active');
+                await new Promise(r => setTimeout(r, 1000));
+            }
+
+            // End Screen Text
+            container.innerHTML = '';
+            const endDiv = document.createElement('div');
+            endDiv.innerHTML = `
+                <div class="handwriting-text" style="font-size: 2.5rem; margin-bottom: 20px;">Thank you for being you.</div>
+                <div class="modern-text" style="font-size: 1.2rem; margin-bottom: 40px;">Keep smiling.</div>
+                <div class="cinematic-text glow-text" style="font-size: 1.5rem;">The End.</div>
+                <button class="glass-btn" style="margin: 40px auto 0;" onclick="location.reload()">Restart</button>
+            `;
+            endDiv.style.opacity = 0;
+            endDiv.style.transition = "opacity 2s ease";
+            container.appendChild(endDiv);
+            
+            setTimeout(() => { endDiv.style.opacity = 1; }, 500);
+            document.getElementById('music-player').classList.add('visible'); // bring music controls back
+        }
+
+    </script>
+</body>
+</html>
